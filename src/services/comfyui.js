@@ -195,10 +195,15 @@ export class ComfyUIClient {
     let result = null;
     try {
       while (Date.now() - startedAt < 4 * 60 * 60 * 1000) {
-        const [history, queue] = await Promise.all([
-          this.request(`/history/${encodeURIComponent(promptId)}`).catch(() => null),
-          this.request("/queue").catch(() => null)
+        const [historyResult, queueResult] = await Promise.allSettled([
+          this.request(`/history/${encodeURIComponent(promptId)}`),
+          this.request("/queue")
         ]);
+        if (historyResult.status === "rejected" && queueResult.status === "rejected") {
+          throw historyResult.reason || queueResult.reason || new Error("No se pudo consultar el estado del trabajo.");
+        }
+        const history = historyResult.status === "fulfilled" ? historyResult.value : null;
+        const queue = queueResult.status === "fulfilled" ? queueResult.value : null;
         const record = findHistoryRecord(history, promptId);
         if (record) {
           const status = record.status || {};
