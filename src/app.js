@@ -82,11 +82,14 @@ function emptyState(icon, title, description, action = "") {
 }
 function projectCard(item) {
   const initials = String(item.name || "AF").split(/\s+/).slice(0, 2).map(word => word[0] || "").join("").toUpperCase();
-  return `<button class="project-row" data-action="open-project" data-id="${e(item.id)}" style="width:100%;text-align:left;color:inherit">
+  return `<div class="project-row">
     <span class="project-thumb">${e(initials)}</span>
-    <span class="project-row-main"><strong>${e(item.name)}</strong><small>${e(item.genre || "Unclassified")} · ${item.scenes.length} scenes · Updated ${e(formatDate(item.updatedAt))}</small></span>
+    <button class="project-row-main" data-action="open-project" data-id="${e(item.id)}" style="text-align:left;background:transparent;border:0;color:inherit;cursor:pointer">
+      <strong>${e(item.name)}</strong><small>${e(item.genre || "Unclassified")} · ${item.scenes.length} scenes · Updated ${e(formatDate(item.updatedAt))}</small>
+    </button>
     <span class="project-row-meta">${e(item.aspectRatio || "16:9")}<br><span>OPEN ↗</span></span>
-  </button>`;
+    <button class="btn btn-small btn-danger" data-action="delete-project" data-id="${e(item.id)}" aria-label="Delete ${e(item.name)}">Delete</button>
+  </div>`;
 }
 function renderDashboard() {
   const totalScenes = state.projects.reduce((sum, item) => sum + item.scenes.length, 0);
@@ -142,7 +145,11 @@ function renderStudio() {
   const active = scene();
   const sceneItems = current.scenes.map((item, index) => `<button class="scene-item ${active?.id === item.id ? "active" : ""}" data-action="select-scene" data-id="${e(item.id)}"><span class="scene-number">${String(index + 1).padStart(2, "0")}</span><span><strong>${e(item.title || "Untitled scene")}</strong><small>${e(item.shotSize || "Medium shot")} · ${Number(item.duration || 0)}s</small></span></button>`).join("");
   const scenePanel = `<section class="panel scene-sidebar"><div class="panel-header"><div><h2 class="panel-title">Scenes & shots</h2><div class="panel-subtitle">${current.scenes.length} planned</div></div><button class="btn btn-small btn-primary" data-action="add-scene">＋ Add</button></div><div class="scene-list">${sceneItems || `<div class="empty-state"><p>No scenes in this production yet.</p></div>`}</div></section>`;
-  const stylePanel = `<div class="panel"><div class="panel-header"><div><h2 class="panel-title">Visual bible</h2><div class="panel-subtitle">Shared direction for every shot</div></div></div><div class="panel-body"><div class="form-grid">
+  const stylePanel = `<div class="panel"><div class="panel-header"><div><h2 class="panel-title">Project & visual bible</h2><div class="panel-subtitle">Production identity and shared direction for every shot</div></div></div><div class="panel-body"><div class="form-grid">
+    ${field("Project title", "name", current.name, {scope:"project",placeholder:"Production title",full:true})}
+    ${field("Logline", "logline", current.logline, {scope:"project",type:"textarea",rows:2,placeholder:"One-sentence premise",full:true})}
+    ${field("Genre", "genre", current.genre, {scope:"project",options:["Science fiction","Drama","Fantasy","Thriller","Mystery","Documentary","Animation","Adventure","Horror","Other"]})}
+    ${field("Frame ratio", "aspectRatio", current.aspectRatio, {scope:"project",options:["16:9","9:16","1:1","2.39:1","4:3","3:2"]})}
     ${field("Visual style", "visualStyle", current.visualStyle, {scope:"project",placeholder:"e.g. grounded cinematic realism",full:true})}
     ${field("Color palette", "colorPalette", current.colorPalette, {scope:"project",placeholder:"e.g. cobalt shadows, warm amber highlights",full:true})}
     ${field("Continuity notes", "continuityNotes", current.continuityNotes, {scope:"project",type:"textarea",rows:3,placeholder:"Recurring wardrobe, props, environment and lighting rules",full:true})}
