@@ -353,6 +353,29 @@ function startTracking(job) {
     toast(safeError(error), "error");
   }).finally(() => state.tracked.delete(job.promptId));
 }
+async function deleteProject(id) {
+  const item = state.projects.find(entry => entry.id === id);
+  if (!item) return;
+  if (!confirm(`Delete "${item.name}" and its locally stored assets? Render history will be kept.`)) return;
+  const linkedAssets = state.assets.filter(asset => asset.projectId === id);
+  await Promise.all([
+    db.delete("projects", id),
+    ...linkedAssets.map(asset => db.delete("assets", asset.id))
+  ]);
+  for (const asset of linkedAssets) {
+    const url = state.assetUrls.get(asset.id);
+    if (url) URL.revokeObjectURL(url);
+    state.assetUrls.delete(asset.id);
+  }
+  if (state.activeProjectId === id) {
+    state.activeProjectId = null;
+    state.activeSceneId = null;
+  }
+  await refreshData();
+  render();
+  toast("Project and its local assets deleted. Render history was preserved.");
+}
+
 async function addProject() {
   const name = $("#newProjectName")?.value.trim();
   if (!name) return toast("Add a project name first.", "error");
@@ -563,6 +586,7 @@ function handleClick(event) {
     return;
   }
   if (action === "create-project") { addProject().catch(error => toast(safeError(error), "error")); return; }
+  if (action === "delete-project") { deleteProject(target.dataset.id).catch(error => toast(safeError(error), "error")); return; }
   if (action === "open-project") {
     state.activeProjectId = target.dataset.id;
     state.activeSceneId = project()?.scenes[0]?.id || null;
