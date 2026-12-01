@@ -41,6 +41,18 @@ function applyBinding(workflow, binding, value, fieldName) {
   node.inputs[binding.input] = value;
 }
 
+export function bindWorkflowInputs(apiWorkflow, mapping, values) {
+  validateApiWorkflow(apiWorkflow);
+  const workflow = structuredClone(apiWorkflow);
+  applyBinding(workflow, mapping?.positive, values.positive, "positive prompt");
+  applyBinding(workflow, mapping?.negative, values.negative, "negative prompt");
+  if (mapping?.seed?.nodeId && mapping?.seed?.input) {
+    const seed = Number.isSafeInteger(values.seed) ? values.seed : Math.floor(Math.random() * 2 ** 31);
+    applyBinding(workflow, mapping.seed, seed, "seed");
+  }
+  return workflow;
+}
+
 function findHistoryRecord(payload, promptId) {
   if (!payload || typeof payload !== "object") return null;
   return payload[promptId] || (payload.prompt_id === promptId ? payload : null);
@@ -130,14 +142,7 @@ export class ComfyUIClient {
   }
 
   async submitWorkflow(apiWorkflow, mapping, values) {
-    validateApiWorkflow(apiWorkflow);
-    const workflow = structuredClone(apiWorkflow);
-    applyBinding(workflow, mapping?.positive, values.positive, "positive prompt");
-    applyBinding(workflow, mapping?.negative, values.negative, "negative prompt");
-    if (mapping?.seed?.nodeId && mapping?.seed?.input) {
-      const seed = Number.isSafeInteger(values.seed) ? values.seed : Math.floor(Math.random() * 2 ** 31);
-      applyBinding(workflow, mapping.seed, seed, "seed");
-    }
+    const workflow = bindWorkflowInputs(apiWorkflow, mapping, values);
     const result = await this.request("/prompt", {
       method: "POST",
       body: JSON.stringify({ prompt: workflow, client_id: this.clientId })
@@ -148,7 +153,6 @@ export class ComfyUIClient {
     }
     return { promptId: result.prompt_id, queuePosition: result.number ?? null };
   }
-
   connectEvents(onMessage) {
     const url = new URL(this.baseUrl);
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
