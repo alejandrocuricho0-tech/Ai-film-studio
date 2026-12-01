@@ -143,6 +143,9 @@ function renderStudio() {
   if (!current) return pageHeading("DIRECTOR'S ROOM", "Scene editor", "Choose a project before designing shots.") +
     emptyState("▧", "No project selected", "The scene editor is organized inside each production.", `<button class="btn btn-primary" data-action="new-project">Create project</button>`);
   const active = scene();
+  const castBlock = current.characters.length
+    ? `<div class="field full"><label>CAST IN THIS SHOT</label><div class="cast-picker">${current.characters.map(character => `<label class="cast-option"><input type="checkbox" data-scene-character="${e(character.id)}" ${Array.isArray(active?.characterIds) && active.characterIds.includes(character.id) ? "checked" : ""}><span><strong>${e(character.name)}</strong><small>${e(character.role)} · ${e(truncate(character.appearance || "Appearance not described", 66))}</small></span></label>`).join("")}</div><small class="field-hint">Only selected characters are inserted into this shot's continuity prompt.</small></div>`
+    : `<div class="field full"><div class="info-box">No characters in this project yet. Add them in the Characters section, then assign them to individual shots.</div></div>`;
   const sceneItems = current.scenes.map((item, index) => `<button class="scene-item ${active?.id === item.id ? "active" : ""}" data-action="select-scene" data-id="${e(item.id)}"><span class="scene-number">${String(index + 1).padStart(2, "0")}</span><span><strong>${e(item.title || "Untitled scene")}</strong><small>${e(item.shotSize || "Medium shot")} · ${Number(item.duration || 0)}s</small></span></button>`).join("");
   const scenePanel = `<section class="panel scene-sidebar"><div class="panel-header"><div><h2 class="panel-title">Scenes & shots</h2><div class="panel-subtitle">${current.scenes.length} planned</div></div><button class="btn btn-small btn-primary" data-action="add-scene">＋ Add</button></div><div class="scene-list">${sceneItems || `<div class="empty-state"><p>No scenes in this production yet.</p></div>`}</div></section>`;
   const stylePanel = `<div class="panel"><div class="panel-header"><div><h2 class="panel-title">Project & visual bible</h2><div class="panel-subtitle">Production identity and shared direction for every shot</div></div></div><div class="panel-body"><div class="form-grid">
@@ -169,6 +172,7 @@ function renderStudio() {
           ${field("Scene description", "description", active.description, {type:"textarea",rows:3,full:true,placeholder:"Where are we? What is visible in the frame?"})}
           ${field("Action / blocking", "action", active.action, {type:"textarea",rows:3,full:true,placeholder:"Describe the visible action and movement"})}
           ${field("Dialogue / audio direction", "dialogue", active.dialogue, {type:"textarea",rows:2,full:true,placeholder:"Optional dialogue, ambience or sound direction"})}
+          ${castBlock}
           <div class="field full"><label>SHOT PARAMETERS</label><div class="shot-meta">
             ${field("Shot size","shotSize",active.shotSize,{options:["Extreme wide shot","Wide shot","Full shot","Medium shot","Medium close-up","Close-up","Extreme close-up"]})}
             ${field("Camera move","cameraMovement",active.cameraMovement,{options:["Static","Slow dolly in","Slow dolly out","Tracking shot","Pan left","Pan right","Tilt up","Tilt down","Handheld","Crane shot","Orbit"]})}
@@ -671,6 +675,16 @@ function handleInput(event) {
     const key = target.dataset.sceneField;
     active[key] = key === "duration" ? Math.max(0, Math.min(3600, Number(target.value) || 0)) : target.value;
     active.updatedAt = new Date().toISOString();
+    scheduleProjectSave();
+    updatePromptPreview();
+  }
+  if (target.matches("[data-scene-character]")) {
+    const active = scene();
+    if (!active) return;
+    const selected = new Set(Array.isArray(active.characterIds) ? active.characterIds : []);
+    if (target.checked) selected.add(target.dataset.sceneCharacter);
+    else selected.delete(target.dataset.sceneCharacter);
+    active.characterIds = [...selected];
     scheduleProjectSave();
     updatePromptPreview();
   }
