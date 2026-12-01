@@ -44,3 +44,24 @@ test("uid creates different ids and slugify normalizes project names", () => {
   assert.notEqual(uid(), uid());
   assert.equal(slugify("Entre Cráteres & Bosque"), "entre-crateres-bosque");
 });
+
+test("composePrompt includes only characters assigned to the shot", () => {
+  const characters = [
+    { id: "lead", name: "Mara", appearance: "short dark hair", wardrobe: "red coat" },
+    { id: "other", name: "Ivo", appearance: "tall", wardrobe: "blue jacket" }
+  ];
+  const prompt = composePrompt(
+    { visualStyle: "cinematic" },
+    { description: "Mara enters the station", characterIds: ["lead"] },
+    characters
+  );
+  assert.ok(prompt.includes("Mara"));
+  assert.ok(!prompt.includes("Ivo"));
+});
+
+test("legacy scenes without characterIds retain their existing character context", () => {
+  const prompt = composePrompt({}, { description: "A meeting" }, [
+    { id: "one", name: "Mara", appearance: "dark hair" }
+  ]);
+  assert.ok(prompt.includes("Mara"));
+});
