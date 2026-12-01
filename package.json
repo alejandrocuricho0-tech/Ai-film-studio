@@ -1,0 +1,14 @@
+{
+  "name": "ai-film-studio",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first audiovisual production workspace with a ComfyUI rendering adapter",
+  "scripts": {
+    "check": "node --check src/app.js && node --check src/core/db.js && node --check src/core/utils.js && node --check src/services/comfyui.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
