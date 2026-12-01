@@ -1,5 +1,5 @@
 const DB_NAME = "ai-film-studio";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 let dbPromise;
 
 function requestResult(request) {
@@ -39,6 +39,9 @@ export function openDatabase() {
           const store = db.createObjectStore("assets", { keyPath: "id" });
           store.createIndex("createdAt", "createdAt");
           store.createIndex("projectId", "projectId");
+        }
+        if (!db.objectStoreNames.contains("workflows")) {
+          db.createObjectStore("workflows", { keyPath: "id" });
         }
       };
       request.onsuccess = () => {
@@ -117,6 +120,14 @@ export async function createProject(data = {}) {
   };
   await db.put("projects", project);
   return project;
+}
+
+export async function saveWorkflow(workflow) {
+  await db.put("workflows", { ...workflow, id: "active", updatedAt: new Date().toISOString() });
+}
+
+export async function getWorkflow() {
+  return db.get("workflows", "active");
 }
 
 export async function saveJob(job) {
