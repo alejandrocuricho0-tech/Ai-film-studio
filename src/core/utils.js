@@ -98,6 +98,7 @@ export function makeScene(index = 0) {
     prompt: "",
     negativePrompt: "low quality, blurry, distorted anatomy, inconsistent character, text, watermark",
     notes: "",
+    characterIds: [],
     createdAt: now,
     updatedAt: now
   };
@@ -117,7 +118,10 @@ export function makeCharacter() {
 }
 
 export function composePrompt(project, scene, characters = []) {
-  const characterText = characters.map(character => [
+  const assignedCharacters = Array.isArray(scene?.characterIds)
+    ? characters.filter(character => scene.characterIds.includes(character.id))
+    : characters;
+  const characterText = assignedCharacters.map(character => [
     character.name,
     character.appearance,
     character.wardrobe
