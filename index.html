@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="description" content="Espacio de producción audiovisual asistida por IA. Diseña proyectos, escenas, personajes y flujos reales de renderizado.">
+  <title>AI Film Studio</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+      <a class="brand" href="#dashboard" aria-label="AI Film Studio inicio">
+        <span class="brand-mark">AF<span>·</span></span>
+        <span class="brand-copy"><strong>AI FILM STUDIO</strong><small>PRODUCTION WORKSPACE</small></span>
+      </a>
+      <div class="workspace-switcher">
+        <span class="workspace-avatar">A</span>
+        <span><strong>Personal workspace</strong><small>Local projects</small></span>
+        <span class="chevron">⌄</span>
+      </div>
+      <nav class="main-nav">
+        <p class="nav-label">WORKSPACE</p>
+        <a href="#dashboard" class="nav-link active" data-route="dashboard"><span class="nav-icon">◫</span> Overview</a>
+        <a href="#projects" class="nav-link" data-route="projects"><span class="nav-icon">▤</span> Projects</a>
+        <a href="#studio" class="nav-link" data-route="studio"><span class="nav-icon">▧</span> Director's room</a>
+        <a href="#characters" class="nav-link" data-route="characters"><span class="nav-icon">◉</span> Characters</a>
+        <a href="#assets" class="nav-link" data-route="assets"><span class="nav-icon">▦</span> Asset library</a>
+        <p class="nav-label nav-label-spaced">PIPELINE</p>
+        <a href="#workflow" class="nav-link" data-route="workflow"><span class="nav-icon">⌘</span> Workflow</a>
+        <a href="#queue" class="nav-link" data-route="queue"><span class="nav-icon">☷</span> Render queue <span class="nav-count" id="queueCount">0</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="engine-status"><span class="status-dot" id="engineDot"></span><span><strong id="engineLabel">Engine disconnected</strong><small id="engineSub">Connect a render server</small></span></div>
+        <a href="#settings" class="nav-link" data-route="settings"><span class="nav-icon">⚙</span> Settings</a>
+        <div class="sidebar-foot"><span class="offline-indicator"></span> LOCAL-FIRST MODE <span class="version">v0.2.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="menuToggle" aria-label="Abrir menú">☰</button>
+        <div class="breadcrumbs"><span>Workspace</span><span class="crumb-sep">/</span><strong id="currentSection">Overview</strong></div>
+        <div class="top-actions">
+          <span class="save-indicator" id="saveIndicator"><i></i> All changes saved locally</span>
+          <button class="icon-button" id="helpButton" title="Ayuda" aria-label="Ayuda">?</button>
+          <button class="profile-button" title="Local workspace">A</button>
+        </div>
+      </header>
+      <div id="app" class="content-area" tabindex="-1">
+        <div class="loading-state"><div class="loader"></div><p>Loading production workspace…</p></div>
+      </div>
+    </main>
+  </div>
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <input id="projectImportInput" type="file" accept="application/json,.json" hidden>
+  <input id="workflowImportInput" type="file" accept="application/json,.json" hidden>
+  <input id="assetImportInput" type="file" accept="image/*,video/*,audio/*" multiple hidden>
+  <script type="module" src="./src/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
