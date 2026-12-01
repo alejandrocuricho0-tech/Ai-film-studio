@@ -251,6 +251,7 @@ function renderQueue() {
   const done = state.jobs.filter(job => !["queued", "running"].includes(job.status));
   const renderJob = job => `<article class="job-card"><div class="job-head"><strong>${e(job.sceneTitle || "Render job")}</strong>${jobStatusTag(job.status)}</div><div class="job-meta">${e(job.projectName || "Unknown project")} · ${e(formatDate(job.createdAt, true))} · ID ${e(String(job.promptId || job.id).slice(0,12))}</div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,Math.max(0,Number(job.progress)||0))}%"></div></div><div class="job-meta" style="margin:7px 0 0">${e(job.detail || (job.progress + "%"))}</div>
     ${job.error ? `<div class="job-error">${e(job.error)}</div>` : ""}
+    ${job.status === "unknown" && job.promptId ? `<button class="btn btn-small" style="margin-top:10px" data-action="resume-job" data-id="${e(job.id)}">Resume tracking</button>` : ""}
     ${job.outputs?.length ? `<div class="job-output-grid">${job.outputs.map(output => `<div class="job-output">${output.kind === "video" ? `<video src="${e(output.url)}" controls playsinline preload="metadata"></video>` : `<a href="${e(output.url)}" target="_blank" rel="noopener"><img src="${e(output.url)}" alt="${e(output.filename)}" loading="lazy"></a>`}</div>`).join("")}</div>` : ""}
   </article>`;
   return pageHeading("RENDER PIPELINE", "Render queue", "Jobs submitted to ComfyUI and the outputs returned by the server.",
@@ -622,6 +623,16 @@ function handleClick(event) {
   if (action === "disconnect") {
     state.connected = false; state.sessionToken = ""; state.connectionError = "";
     updateEngineStatus(); render(); toast("Disconnected from ComfyUI."); return;
+  }
+  if (action === "resume-job") {
+    const job = state.jobs.find(item => item.id === target.dataset.id);
+    if (!job) return;
+    if (!state.connected) return toast("Reconnect to ComfyUI in Settings before resuming this job.", "error");
+    job.status = "queued";
+    job.error = "";
+    saveJob(job).then(() => { render(); startTracking(job); toast("Resuming render tracking."); })
+      .catch(error => toast(safeError(error), "error"));
+    return;
   }
   if (action === "queue-render") { submitRender(); return; }
   if (action === "copy-positive") {
